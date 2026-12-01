@@ -32,6 +32,8 @@ class Z2MBridgeKachel extends IPSModuleStrict
     {
         parent::Create();
 
+        $this->RegisterPropertyString('TileTitle', 'Zigbee2MQTT'); // Überschrift in der Kachel, leer = keine
+
         $this->RegisterPropertyInteger('BridgeID', 0);
         $this->RegisterPropertyInteger('PermitJoinTime', 254);   // Zeit, die die Bridge beim Anlernen sendet (SetPermitJoin: 254 s)
         $this->RegisterPropertyString('CoordinatorHost', '');    // optional: SMLIGHT-Koordinator (SLZB-06 u. a.), IP oder Hostname
@@ -146,7 +148,7 @@ class Z2MBridgeKachel extends IPSModuleStrict
 
     public function GetVisualizationTile(): string
     {
-        $initial = '<script>handleMessage(' . json_encode(json_encode($this->BuildState())) . ');</script>';
+        $initial = '<script>handleMessage(' . json_encode(json_encode((['title' => $this->ReadPropertyString('TileTitle')] + $this->BuildState()))) . ');</script>';
         return $this->DesignStyle() . file_get_contents(__DIR__ . '/module.html') . $this->DesignScript() . $initial;
     }
 
@@ -541,7 +543,7 @@ class Z2MBridgeKachel extends IPSModuleStrict
 
     private function Push(): void
     {
-        $this->UpdateVisualizationValue(json_encode(['design' => $this->DesignCSS()] + $this->BuildState()));
+        $this->UpdateVisualizationValue(json_encode(['design' => $this->DesignCSS()] + (['title' => $this->ReadPropertyString('TileTitle')] + $this->BuildState())));
     }
 
     private function BuildState(): array

@@ -30,6 +30,14 @@ function handleMessage(data) {
 }
 function send(ident, value) { if (typeof requestAction === 'function') requestAction(ident, value); }
 function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+// Überschrift statt Symcon-Kacheltitel (Titel und Vergrößern in den visuellen Einstellungen ausgeblendet).
+// Leere Eigenschaft „Überschrift“ = alter Abstand für den Symcon-Titel. In der kleinen Ansicht (compact) ohne Überschrift.
+function kt(s, el) {
+  var t = s && s.title ? String(s.title) : '', c = document.body.classList.contains('compact');
+  el.style.setProperty('--w5t-top', t ? (c ? '12px' : '16px') : '');
+  return t && !c ? '<div class="kt" style="font-family:\'Coolvetica\',\'Poppins\',Arial,sans-serif;font-size:18px;font-weight:700;line-height:1.2">' + esc(t) + '</div>' : '';
+}
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 function now() { return Math.floor((Date.now() + ZB.offset) / 1000); }
 function since(ts) {
@@ -132,7 +140,7 @@ function render() {
   if (!s) return;
   theme();
   document.body.classList.toggle('compact', window.innerHeight < 300);
-  if (s.error) { el.innerHTML = '<div class="hint">' + esc(s.error) + '</div>'; return; }
+  if (s.error) { el.innerHTML = kt(s, el) + '<div class="hint">' + esc(s.error) + '</div>'; return; }
 
   var busy = restarting(s), h = '';
   var cls = busy ? 'busy' : s.online === true ? 'ok' : s.online === false ? 'bad' : '';
@@ -197,7 +205,7 @@ function render() {
     + '<span>Symcon-Erweiterung</span><b>' + (s.ext.loaded ? esc(s.ext.version) + (s.ext.current ? ' · aktuell' : ' · veraltet') : 'nicht geladen') + '</b>'
     + '</div></div>';
 
-  el.innerHTML = h;
+  el.innerHTML = kt(s, el) + h;
   bind();
 }
 

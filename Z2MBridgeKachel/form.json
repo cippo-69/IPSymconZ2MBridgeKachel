@@ -1,5 +1,6 @@
 {
     "elements": [
+        { "type": "ValidationTextBox", "name": "TileTitle", "caption": "Überschrift in der Kachel (leer = keine)", "width": "400px" },
         { "type": "SelectInstance", "name": "BridgeID", "caption": "Zigbee2MQTT Bridge", "validModules": ["{00160D82-9E2F-D1BD-6D0B-952F945332C5}"], "width": "600px" },
         { "type": "NumberSpinner", "name": "PermitJoinTime", "caption": "Anlernzeit der Bridge (nur Anzeige des Countdowns)", "suffix": " s", "minimum": 0, "maximum": 600 },
         { "type": "Label", "caption": "Farben: zentral im Modul „Visu Design“ (Farbkonzept W5x)." },
