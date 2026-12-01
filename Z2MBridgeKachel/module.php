@@ -53,6 +53,13 @@ class Z2MBridgeKachel extends IPSModuleStrict
     public function ApplyChanges(): void
     {
         parent::ApplyChanges();
+
+        // Beim IPS-Start (KR_INIT) sind Bridge- und Geräteinstanzen evtl. noch nicht verfügbar
+        // ("InstanceInterface is not available" bei IPS_GetProperty); Einrichtung nach IPS_KERNELSTARTED (0.8.1).
+        $this->RegisterMessage(0, IPS_KERNELSTARTED);
+        if (IPS_GetKernelRunlevel() !== KR_READY) {
+            return;
+        }
         $this->WatchDesign();
 
         foreach ((array) json_decode($this->ReadAttributeString('Watched'), true) as $w) {
@@ -96,6 +103,13 @@ class Z2MBridgeKachel extends IPSModuleStrict
 
     public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
     {
+        if ($Message === IPS_KERNELSTARTED) {
+            $this->ApplyChanges();
+            return;
+        }
+        if (IPS_GetKernelRunlevel() !== KR_READY) {
+            return;
+        }
         $this->Push();
     }
 
@@ -124,7 +138,7 @@ class Z2MBridgeKachel extends IPSModuleStrict
     private function DesignCSS(): string
     {
         $id = $this->DesignID();
-        if ($id <= 0 || !function_exists('W5D_GetCSS')) {
+        if ($id <= 0 || !function_exists('W5D_GetCSS') || IPS_GetKernelRunlevel() !== KR_READY) {
             return '';
         }
         return W5D_GetCSS($id) . (function_exists('W5D_GetTileCSS') ? W5D_GetTileCSS($id) : '');
@@ -428,6 +442,9 @@ class Z2MBridgeKachel extends IPSModuleStrict
     /** sichtbare neue Geräte für die Kachel, mit Symcon-Instanz (falls schon angelegt) */
     private function NewForTile(): array
     {
+        if (IPS_GetKernelRunlevel() !== KR_READY) {
+            return [];
+        }
         $topics = [];
         foreach ($this->DeviceInstances() as $id) {
             $topics[IPS_GetProperty($id, 'MQTTTopic')] = $id;
@@ -449,6 +466,9 @@ class Z2MBridgeKachel extends IPSModuleStrict
     /** Fragt /ha_info, /ha_sensors und /metrics des Koordinators ab (Timer). */
     public function UpdateCoordinator(): bool
     {
+        if (IPS_GetKernelRunlevel() !== KR_READY) {
+            return false;
+        }
         $host = $this->CoordHost();
         if ($host === '') {
             return false;
